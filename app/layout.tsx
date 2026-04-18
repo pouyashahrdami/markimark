@@ -1,29 +1,29 @@
 /**
  * app/layout.tsx
  *
- * Root layout for the entire application.
- * Wraps the app tree with ModelConfigProvider (Zustand context).
+ * Root layout — hacker/terminal aesthetic.
+ * Uses Geist Mono as the sole font (monospace everywhere).
  */
 
-import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import type { Metadata, Viewport } from 'next'
+import { Geist_Mono } from 'next/font/google'
 import './globals.css'
 import { ModelConfigProvider } from '@/components/providers/ModelConfigProvider'
-import { AppHeader } from '@/components/ui/AppHeader'
-
-const geistSans = Geist({
-  variable: '--font-geist-sans',
-  subsets: ['latin'],
-})
 
 const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
   subsets: ['latin'],
+  display: 'swap',
 })
 
 export const metadata: Metadata = {
-  title: 'MarkiMark — AI Startup Analyzer',
-  description: 'Open-source n8n-like AI automation platform for startup idea analysis. Bring your own API key.',
+  title: 'MARKIMARK // STARTUP INTEL SYSTEM',
+  description: 'AI-powered startup idea validation. Matrix-style analysis across 10 dimensions. Bring your own API key.',
+}
+
+export const viewport: Viewport = {
+  themeColor: '#000000',
+  colorScheme: 'dark',
 }
 
 export default function RootLayout({
@@ -32,9 +32,12 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full`}>
-      <body className="min-h-full flex flex-col bg-background text-foreground">
-        <AppHeader />
+    <html
+      lang="en"
+      className={`${geistMono.variable} h-full`}
+      suppressHydrationWarning
+    >
+      <body className="h-full overflow-hidden">
         <ModelConfigProvider>{children}</ModelConfigProvider>
       </body>
     </html>

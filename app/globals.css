@@ -1,118 +1,680 @@
 @import "tailwindcss";
 
 /**
- * CSS Custom Properties for MarkiMark Design System
- *
- * Light mode (default)
- * Dark mode (prefers-color-scheme: dark)
+ * MarkiMark — Hacker/Terminal/Cyberpunk Design System
+ * Full dark aesthetic with matrix green and cyan accents.
  */
 
 :root {
-  /* Primary colors */
-  --background: #ffffff;
-  --foreground: #171717;
-  --primary: #3b82f6;
-  --primary-foreground: #ffffff;
+  --bg: #000000;
+  --bg-panel: #080808;
+  --bg-card: #0d0d0d;
+  --green: #00ff41;
+  --green-dim: #00a829;
+  --green-glow: rgba(0, 255, 65, 0.15);
+  --cyan: #00d4ff;
+  --cyan-glow: rgba(0, 212, 255, 0.15);
+  --orange: #ff6b35;
+  --red: #ff3040;
+  --purple: #9d4edd;
+  --yellow: #ffd60a;
+  --text: #d4f7d4;
+  --text-muted: #4a7a50;
+  --border: rgba(0, 255, 65, 0.25);
+  --border-bright: rgba(0, 255, 65, 0.6);
 
-  /* Secondary & muted colors */
-  --secondary: #f3f4f6;
-  --secondary-foreground: #1f2937;
-  --muted: #e5e7eb;
-  --muted-foreground: #6b7280;
-
-  /* Border & input */
-  --border: #e5e7eb;
-  --input: #e5e7eb;
-
-  /* Semantic colors */
-  --destructive: #ef4444;
+  /* Legacy compat vars */
+  --background: #000000;
+  --foreground: #d4f7d4;
+  --primary: #00ff41;
+  --primary-foreground: #000000;
+  --secondary: #0d0d0d;
+  --secondary-foreground: #d4f7d4;
+  --muted: #111111;
+  --muted-foreground: #4a7a50;
+  --border-color: rgba(0, 255, 65, 0.25);
+  --input: rgba(0, 255, 65, 0.1);
+  --destructive: #ff3040;
   --destructive-foreground: #ffffff;
+  --font-mono: var(--font-geist-mono), 'Courier New', monospace;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-primary: var(--green);
+  --color-primary-foreground: var(--bg);
+  --color-secondary: var(--bg-card);
+  --color-secondary-foreground: var(--text);
+  --color-muted: #111111;
+  --color-muted-foreground: var(--text-muted);
   --color-border: var(--border);
   --color-input: var(--input);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-geist-mono), 'Courier New', monospace;
+  --font-mono: var(--font-geist-mono), 'Courier New', monospace;
 }
 
-/* Dark mode */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-    --primary: #60a5fa;
-    --primary-foreground: #0a0a0a;
-    --secondary: #1f2937;
-    --secondary-foreground: #f3f4f6;
-    --muted: #374151;
-    --muted-foreground: #d1d5db;
-    --border: #374151;
-    --input: #374151;
+/* =====================
+   KEYFRAME ANIMATIONS
+   ===================== */
+
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 5px var(--green), 0 0 10px var(--green-glow), 0 0 20px var(--green-glow);
+  }
+  50% {
+    box-shadow: 0 0 10px var(--green), 0 0 25px var(--green-glow), 0 0 50px var(--green-glow);
   }
 }
 
+@keyframes pulse-glow-cyan {
+  0%, 100% {
+    box-shadow: 0 0 5px var(--cyan), 0 0 10px var(--cyan-glow), 0 0 20px var(--cyan-glow);
+  }
+  50% {
+    box-shadow: 0 0 10px var(--cyan), 0 0 25px var(--cyan-glow), 0 0 50px var(--cyan-glow);
+  }
+}
+
+@keyframes scanline-sweep {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+
+@keyframes text-flicker {
+  0%, 19.999%, 22%, 62.999%, 64%, 64.999%, 70%, 100% { opacity: 1; }
+  20%, 21.999%, 63%, 63.999%, 65%, 69.999% { opacity: 0.4; }
+}
+
+@keyframes matrix-rain {
+  0% { background-position: 0 0; }
+  100% { background-position: 0 100%; }
+}
+
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes progressIndeterminate {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@keyframes slide-in-right {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes slide-out-right {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(100%); opacity: 0; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes progress-bar {
+  0% { width: 0%; }
+  100% { width: 100%; }
+}
+
+/* =====================
+   BASE STYLES
+   ===================== */
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
-  transition: background-color 0.2s, color 0.2s;
+  /* Dot grid background */
+  background-image: radial-gradient(circle, rgba(0, 255, 65, 0.12) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-color: #000;
+  position: relative;
 }
 
-/* Utility classes */
-.bg-background {
-  background-color: var(--background);
+/* CRT scanline overlay */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.08) 2px,
+    rgba(0, 0, 0, 0.08) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
 }
 
-.bg-foreground {
-  background-color: var(--foreground);
+/* Vignette effect */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, 0.7) 100%);
+  pointer-events: none;
+  z-index: 9998;
 }
 
-.bg-primary {
-  background-color: var(--primary);
+/* =====================
+   UTILITY CLASSES
+   ===================== */
+
+/* Legacy utility compat */
+.bg-background { background-color: var(--bg); }
+.bg-foreground { background-color: var(--text); }
+.bg-primary { background-color: var(--green); }
+.bg-secondary { background-color: var(--bg-card); }
+.bg-muted { background-color: #111111; }
+.text-foreground { color: var(--text); }
+.text-primary-foreground { color: var(--bg); }
+.text-secondary-foreground { color: var(--text); }
+.text-muted-foreground { color: var(--text-muted); }
+.border-border { border-color: var(--border); }
+.border-input { border-color: var(--input); }
+
+/* Floating panel — the base for all UI overlays */
+.panel {
+  background: rgba(8, 8, 8, 0.92);
+  border: 1px solid var(--border);
+  box-shadow:
+    0 0 0 1px rgba(0, 255, 65, 0.05),
+    0 0 20px rgba(0, 255, 65, 0.08),
+    inset 0 0 40px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 2px;
+  font-family: var(--font-mono);
 }
 
-.bg-secondary {
-  background-color: var(--secondary);
+.panel:hover {
+  border-color: var(--border-bright);
+  box-shadow:
+    0 0 0 1px rgba(0, 255, 65, 0.1),
+    0 0 30px rgba(0, 255, 65, 0.12),
+    inset 0 0 40px rgba(0, 0, 0, 0.5);
 }
 
-.bg-muted {
-  background-color: var(--muted);
+/* Panel header bar */
+.panel-header {
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(0, 255, 65, 0.04);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-muted);
 }
 
-.text-foreground {
-  color: var(--foreground);
+/* Glowing neon text */
+.glow-text {
+  color: var(--green);
+  text-shadow:
+    0 0 10px var(--green),
+    0 0 20px rgba(0, 255, 65, 0.5),
+    0 0 40px rgba(0, 255, 65, 0.2);
 }
 
-.text-primary-foreground {
-  color: var(--primary-foreground);
+.glow-text-cyan {
+  color: var(--cyan);
+  text-shadow:
+    0 0 10px var(--cyan),
+    0 0 20px rgba(0, 212, 255, 0.5),
+    0 0 40px rgba(0, 212, 255, 0.2);
 }
 
-.text-secondary-foreground {
-  color: var(--secondary-foreground);
+/* Monospace terminal text */
+.terminal-text {
+  font-family: var(--font-mono);
+  color: var(--green);
+  font-size: 13px;
+  line-height: 1.6;
 }
 
-.text-muted-foreground {
-  color: var(--muted-foreground);
+/* Blinking cursor */
+.cursor-blink::after {
+  content: '_';
+  animation: blink 1s step-end infinite;
+  color: var(--green);
+  margin-left: 2px;
 }
 
-.border-border {
-  border-color: var(--border);
+/* Hacker button */
+.btn-hack {
+  font-family: var(--font-mono);
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--green);
+  padding: 6px 16px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  border-radius: 1px;
+  position: relative;
+  overflow: hidden;
 }
 
-.border-input {
-  border-color: var(--input);
+.btn-hack::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--green-glow);
+  opacity: 0;
+  transition: opacity 0.15s;
 }
 
-/* Focus ring */
-.focus-ring-primary {
-  @apply focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2;
+.btn-hack:hover::before {
+  opacity: 1;
 }
+
+.btn-hack:hover {
+  border-color: var(--green);
+  color: var(--green);
+  box-shadow: 0 0 12px rgba(0, 255, 65, 0.4), inset 0 0 12px rgba(0, 255, 65, 0.1);
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+.btn-hack:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+  box-shadow: none;
+  animation: none;
+}
+
+.btn-hack:disabled:hover::before {
+  opacity: 0;
+}
+
+.btn-hack-danger {
+  border-color: rgba(255, 48, 64, 0.5);
+  color: var(--red);
+}
+
+.btn-hack-danger:hover {
+  border-color: var(--red);
+  color: var(--red);
+  box-shadow: 0 0 12px rgba(255, 48, 64, 0.4), inset 0 0 12px rgba(255, 48, 64, 0.1);
+  animation: none;
+}
+
+.btn-hack-primary {
+  border-color: var(--green);
+  color: var(--bg);
+  background: var(--green);
+  font-weight: 700;
+}
+
+.btn-hack-primary:hover {
+  background: #00cc33;
+  box-shadow: 0 0 20px rgba(0, 255, 65, 0.6), inset 0 0 12px rgba(0, 255, 65, 0.2);
+}
+
+/* Scanlines class (can be applied to containers) */
+.scanlines {
+  position: relative;
+  overflow: hidden;
+}
+
+.scanlines::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.1) 2px,
+    rgba(0, 0, 0, 0.1) 4px
+  );
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Status badge */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 1px;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  font-weight: 600;
+  border: 1px solid;
+}
+
+.status-idle { color: var(--text-muted); border-color: rgba(74, 122, 80, 0.4); background: rgba(74, 122, 80, 0.08); }
+.status-planning { color: var(--orange); border-color: rgba(255, 107, 53, 0.4); background: rgba(255, 107, 53, 0.08); }
+.status-searching { color: var(--cyan); border-color: rgba(0, 212, 255, 0.4); background: rgba(0, 212, 255, 0.08); }
+.status-running { color: var(--purple); border-color: rgba(157, 78, 221, 0.4); background: rgba(157, 78, 221, 0.08); }
+.status-complete { color: var(--green); border-color: rgba(0, 255, 65, 0.4); background: rgba(0, 255, 65, 0.08); }
+.status-error { color: var(--red); border-color: rgba(255, 48, 64, 0.4); background: rgba(255, 48, 64, 0.08); }
+
+/* Neon divider */
+.neon-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--green), transparent);
+  opacity: 0.4;
+  margin: 8px 0;
+}
+
+/* Scrollbar — custom dark theme */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 255, 65, 0.3);
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 255, 65, 0.6);
+}
+
+/* Input field hack style */
+.input-hack {
+  background: rgba(0, 0, 0, 0.8);
+  border: 1px solid var(--border);
+  color: var(--green);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 8px 12px;
+  outline: none;
+  border-radius: 1px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  width: 100%;
+}
+
+.input-hack::placeholder {
+  color: var(--text-muted);
+  opacity: 0.6;
+}
+
+.input-hack:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 1px rgba(0, 255, 65, 0.2), 0 0 12px rgba(0, 255, 65, 0.15);
+}
+
+/* Select hack style */
+.select-hack {
+  background: rgba(0, 0, 0, 0.8);
+  border: 1px solid var(--border);
+  color: var(--green);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 7px 10px;
+  outline: none;
+  border-radius: 1px;
+  width: 100%;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2300ff41'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 28px;
+}
+
+.select-hack:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 1px rgba(0, 255, 65, 0.2);
+}
+
+.select-hack option {
+  background: #0d0d0d;
+  color: var(--green);
+}
+
+/* Label hack style */
+.label-hack {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* Progress bar */
+.progress-bar {
+  height: 2px;
+  background: rgba(0, 255, 65, 0.1);
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green);
+  transition: width 0.3s ease;
+}
+
+/* =====================
+   REACT FLOW OVERRIDES
+   ===================== */
+
+.react-flow {
+  background: transparent !important;
+}
+
+.react-flow__background {
+  background: transparent !important;
+}
+
+.react-flow__background pattern circle,
+.react-flow__background pattern rect {
+  fill: rgba(0, 255, 65, 0.15) !important;
+}
+
+.react-flow__edge-path {
+  stroke: var(--green) !important;
+  stroke-width: 1.5 !important;
+  filter: drop-shadow(0 0 4px rgba(0, 255, 65, 0.6));
+}
+
+.react-flow__edge.animated .react-flow__edge-path {
+  stroke-dasharray: 6, 4;
+  animation: dash-flow 1.5s linear infinite;
+}
+
+@keyframes dash-flow {
+  0% { stroke-dashoffset: 100; }
+  100% { stroke-dashoffset: 0; }
+}
+
+.react-flow__arrowhead polyline {
+  stroke: var(--green) !important;
+  fill: var(--green) !important;
+}
+
+.react-flow__handle {
+  background: var(--green) !important;
+  border: 2px solid #000 !important;
+  width: 8px !important;
+  height: 8px !important;
+  box-shadow: 0 0 6px var(--green) !important;
+}
+
+.react-flow__controls {
+  background: rgba(8, 8, 8, 0.9) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: 0 0 20px rgba(0, 255, 65, 0.1) !important;
+  border-radius: 2px !important;
+}
+
+.react-flow__controls-button {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid var(--border) !important;
+  fill: var(--text-muted) !important;
+  transition: fill 0.15s !important;
+}
+
+.react-flow__controls-button:hover {
+  background: rgba(0, 255, 65, 0.1) !important;
+  fill: var(--green) !important;
+}
+
+.react-flow__controls-button:last-child {
+  border-bottom: none !important;
+}
+
+.react-flow__minimap {
+  background: rgba(0, 0, 0, 0.9) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 2px !important;
+  box-shadow: 0 0 20px rgba(0, 255, 65, 0.1) !important;
+}
+
+.react-flow__minimap-mask {
+  fill: rgba(0, 0, 0, 0.7) !important;
+}
+
+.react-flow__minimap-node {
+  fill: rgba(0, 255, 65, 0.3) !important;
+  stroke: rgba(0, 255, 65, 0.6) !important;
+}
+
+/* =====================
+   MARKDOWN OUTPUT
+   ===================== */
+
+.markdown-content {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+.markdown-content h1,
+.markdown-content h2,
+.markdown-content h3 {
+  color: var(--green);
+  font-weight: 700;
+  text-shadow: 0 0 8px rgba(0, 255, 65, 0.3);
+  margin: 16px 0 8px;
+}
+
+.markdown-content h1 { font-size: 16px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+.markdown-content h2 { font-size: 14px; }
+.markdown-content h3 { font-size: 13px; color: var(--cyan); }
+
+.markdown-content p { margin: 8px 0; }
+
+.markdown-content ul, .markdown-content ol {
+  padding-left: 20px;
+  margin: 8px 0;
+}
+
+.markdown-content li {
+  margin: 4px 0;
+  color: var(--text);
+}
+
+.markdown-content li::marker {
+  color: var(--green);
+}
+
+.markdown-content strong {
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+.markdown-content em {
+  color: var(--orange);
+}
+
+.markdown-content code {
+  background: rgba(0, 255, 65, 0.08);
+  border: 1px solid rgba(0, 255, 65, 0.2);
+  padding: 1px 5px;
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--green);
+}
+
+.markdown-content pre {
+  background: rgba(0, 0, 0, 0.8);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 12px;
+  overflow-x: auto;
+  margin: 12px 0;
+}
+
+.markdown-content pre code {
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.markdown-content hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 16px 0;
+}
+
+.markdown-content blockquote {
+  border-left: 2px solid var(--green);
+  padding-left: 12px;
+  color: var(--text-muted);
+  font-style: italic;
+  margin: 8px 0;
+}
+
+.markdown-content a {
+  color: var(--cyan);
+  text-decoration: none;
+}
+
+.markdown-content a:hover {
+  text-shadow: 0 0 8px var(--cyan);
+}
+
+/* =====================
+   ANIMATION UTILITIES
+   ===================== */
+
+.animate-blink { animation: blink 1s step-end infinite; }
+.animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+.animate-text-flicker { animation: text-flicker 3s linear infinite; }
+.animate-slide-in { animation: slide-in-right 0.25s ease; }
+.animate-fade-in { animation: fade-in 0.2s ease; }
+.animate-spin-slow { animation: spin-slow 3s linear infinite; }
