@@ -60,16 +60,17 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const { idea, dimensionId, config, priorResults } = parsed.data
+    const { idea, dimensionId, config, priorResults, searchResults } = parsed.data
 
     // Create the AI model instance with user-supplied config
     const model = createModel(config)
 
-    // Build the prompt for this dimension
+    // Build the prompt for this dimension (inject web search results if present)
     const { system, user } = buildPrompt(
       dimensionId,
       idea,
-      (priorResults ?? {}) as Record<string, any>
+      (priorResults ?? {}) as Record<string, any>,
+      searchResults ?? []
     )
 
     // Call streamText with the configured model and prompts

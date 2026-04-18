@@ -73,6 +73,23 @@ export interface AnalysisSession {
 }
 
 /**
+ * A single search result hit from Brave Search.
+ */
+export interface SearchHit {
+  title: string
+  url: string
+  snippet: string
+}
+
+/**
+ * Results from a single search query.
+ */
+export interface SearchQueryResult {
+  query: string
+  hits: SearchHit[]
+}
+
+/**
  * All 10 analysis dimensions with metadata.
  * Ordered by execution sequence.
  */

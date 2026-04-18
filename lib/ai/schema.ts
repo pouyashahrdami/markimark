@@ -50,6 +50,22 @@ export const analyzeRequestSchema = z.object({
     )
     .optional()
     .default({}),
+
+  searchResults: z
+    .array(
+      z.object({
+        query: z.string(),
+        hits: z.array(
+          z.object({
+            title: z.string(),
+            url: z.string(),
+            snippet: z.string(),
+          })
+        ),
+      })
+    )
+    .optional()
+    .default([]),
 })
 
 /**

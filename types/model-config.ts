@@ -31,6 +31,7 @@ export interface ModelConfig {
   temperature: number
   maxTokens: number
   topP: number
+  braveApiKey?: string
 }
 
 /**
@@ -64,4 +65,5 @@ export const DEFAULT_MODEL_CONFIG: ModelConfig = {
   temperature: 0.7,
   maxTokens: 2048,
   topP: 1.0,
+  braveApiKey: '',
 }

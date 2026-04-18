@@ -8,7 +8,7 @@
  * The framework is based on: "How to Know If Your Startup Idea Will Actually Make Money"
  */
 
-import type { DimensionId, DimensionResult } from '@/types/analysis'
+import type { DimensionId, DimensionResult, SearchQueryResult } from '@/types/analysis'
 
 export interface PromptPair {
   system: string
@@ -23,11 +23,35 @@ export interface PromptPair {
  * @param priorResults - Results from earlier dimensions (for context)
  * @returns Object with system and user prompt strings
  */
+/**
+ * Format search results into a markdown section for injection into prompts.
+ */
+function formatSearchResults(searchResults: SearchQueryResult[]): string {
+  if (!searchResults || searchResults.length === 0) return ''
+
+  const lines: string[] = ['', '## Web Research Found', '']
+  for (const qr of searchResults) {
+    lines.push(`**[Query: "${qr.query}"]**`)
+    for (const hit of qr.hits) {
+      const domain = (() => { try { return new URL(hit.url).hostname } catch { return hit.url } })()
+      lines.push(`- **${hit.title}** | ${domain}`)
+      if (hit.snippet) lines.push(`  ${hit.snippet}`)
+    }
+    lines.push('')
+  }
+  lines.push('---', '')
+  return lines.join('\n')
+}
+
 export function buildPrompt(
   dimensionId: DimensionId,
   idea: string,
-  priorResults: Record<string, any>
+  priorResults: Record<string, any>,
+  searchResults?: SearchQueryResult[]
 ): PromptPair {
+  const webResearch = searchResults && searchResults.length > 0
+    ? formatSearchResults(searchResults)
+    : ''
   const systemPrompt = `You are an expert startup advisor and business strategist. Your role is to rigorously analyze startup ideas using a proven framework. Be honest, direct, and data-driven. Avoid false positivity. Output structured markdown with clear sections, bullet points, and a confidence score (1–10) at the end.`
 
   switch (dimensionId) {
@@ -36,7 +60,7 @@ export function buildPrompt(
         system: systemPrompt,
         user: `## Startup Idea
 ${idea}
-
+${webResearch}
 ---
 
 ## Analysis: Is the Pain Real?
@@ -69,7 +93,7 @@ Be ruthlessly honest. If you see weak signals, say so.`,
         system: systemPrompt,
         user: `## Startup Idea
 ${idea}
-
+${webResearch}
 ---
 
 ## Prior Analysis
@@ -105,7 +129,7 @@ Be specific. "B2B SaaS" is not specific. "VP of Sales at 50–500 person SaaS co
         system: systemPrompt,
         user: `## Startup Idea
 ${idea}
-
+${webResearch}
 ---
 
 ## Prior Analysis
@@ -140,7 +164,7 @@ Focus on TALK, not survey. Interviews beat forms.`,
         system: systemPrompt,
         user: `## Startup Idea
 ${idea}
-
+${webResearch}
 ---
 
 ## Prior Analysis
@@ -180,7 +204,7 @@ Be conservative. Use Beachhead Market Math: SOM should be achievable with 20–5
         system: systemPrompt,
         user: `## Startup Idea
 ${idea}
-
+${webResearch}
 ---
 
 ## Analysis: Competition Analysis
@@ -212,7 +236,7 @@ Be honest. If a well-funded team saw your idea today, could they kill you in 12 
         system: systemPrompt,
         user: `## Startup Idea
 ${idea}
-
+${webResearch}
 ---
 
 ## Prior Analysis
@@ -251,7 +275,7 @@ If LTV:CAC < 3:1, your business model is broken. Fix the pricing or CAC.`,
         system: systemPrompt,
         user: `## Startup Idea
 ${idea}
-
+${webResearch}
 ---
 
 ## Prior Analysis
@@ -286,7 +310,7 @@ Real validation: people will pay (deposit), not just "sounds cool."`,
         system: systemPrompt,
         user: `## Startup Idea
 ${idea}
-
+${webResearch}
 ---
 
 ## Analysis: Founder-Market Fit
@@ -316,7 +340,7 @@ Honest truth: a mediocre idea with a great founder beats a great idea with a wea
         system: systemPrompt,
         user: `## Startup Idea
 ${idea}
-
+${webResearch}
 ---
 
 ## Analysis: Kill Criteria
@@ -345,7 +369,7 @@ Kill a bad idea early. It's a skill. It saves years.`,
         system: systemPrompt,
         user: `## Startup Idea
 ${idea}
-
+${webResearch}
 ---
 
 ## All Prior Analysis
