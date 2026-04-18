@@ -17,7 +17,7 @@ import { create } from 'zustand'
 import type { ModelConfig, AIProvider } from '@/types/model-config'
 import { DEFAULT_MODEL_CONFIG } from '@/types/model-config'
 import type { WorkflowState, NodeStatus } from '@/types/workflow'
-import type { DimensionId, DimensionResult, AnalysisSession } from '@/types/analysis'
+import type { DimensionId, DimensionResult, AnalysisSession, SearchQueryResult } from '@/types/analysis'
 import { ANALYSIS_DIMENSIONS } from '@/types/analysis'
 
 /**
@@ -31,9 +31,16 @@ export interface ModelConfigStoreState {
   workflowState: WorkflowState
   analysisSession: AnalysisSession | null
 
+  // Per-dimension search data
+  searchData: Record<string, { queries: string[]; results: SearchQueryResult[] }>
+
+  // Selected dimension for results panel
+  selectedDimensionId: DimensionId | null
+
   // Config setters
   setProvider: (provider: AIProvider) => void
   setApiKey: (key: string) => void
+  setBraveApiKey: (key: string) => void
   setModel: (model: string) => void
   setBaseUrl: (url: string) => void
   setTemperature: (value: number) => void
@@ -49,8 +56,12 @@ export interface ModelConfigStoreState {
   // Analysis session management
   startSession: (idea: string) => void
   updateDimensionResult: (dimensionId: DimensionId, content: string, isStreaming: boolean) => void
+  setDimensionSearchData: (dimensionId: DimensionId, queries: string[], results: SearchQueryResult[]) => void
   completeSession: () => void
   clearSession: () => void
+
+  // UI state
+  setSelectedDimension: (dimensionId: DimensionId | null) => void
 
   // Reset all
   reset: () => void
@@ -118,6 +129,8 @@ export const useModelConfigStore = create<ModelConfigStoreState>((set) => ({
   config: DEFAULT_MODEL_CONFIG,
   workflowState: initializeWorkflowState(),
   analysisSession: null,
+  searchData: {},
+  selectedDimensionId: null,
 
   // Config setters
   setProvider: (provider) =>
@@ -128,6 +141,11 @@ export const useModelConfigStore = create<ModelConfigStoreState>((set) => ({
   setApiKey: (apiKey) =>
     set((state) => ({
       config: { ...state.config, apiKey },
+    })),
+
+  setBraveApiKey: (braveApiKey) =>
+    set((state) => ({
+      config: { ...state.config, braveApiKey },
     })),
 
   setModel: (model) =>
@@ -218,6 +236,14 @@ export const useModelConfigStore = create<ModelConfigStoreState>((set) => ({
       }
     }),
 
+  setDimensionSearchData: (dimensionId, queries, results) =>
+    set((state) => ({
+      searchData: {
+        ...state.searchData,
+        [dimensionId]: { queries, results },
+      },
+    })),
+
   completeSession: () =>
     set((state) => ({
       workflowState: {
@@ -231,7 +257,12 @@ export const useModelConfigStore = create<ModelConfigStoreState>((set) => ({
     set(() => ({
       analysisSession: null,
       workflowState: initializeWorkflowState(),
+      searchData: {},
     })),
+
+  // UI state
+  setSelectedDimension: (selectedDimensionId) =>
+    set(() => ({ selectedDimensionId })),
 
   // Reset everything
   reset: () =>
@@ -239,5 +270,7 @@ export const useModelConfigStore = create<ModelConfigStoreState>((set) => ({
       config: DEFAULT_MODEL_CONFIG,
       workflowState: initializeWorkflowState(),
       analysisSession: null,
+      searchData: {},
+      selectedDimensionId: null,
     })),
 }))

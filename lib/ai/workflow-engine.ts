@@ -3,57 +3,41 @@
  *
  * Client-side workflow orchestration for the analysis pipeline.
  *
- * This module runs the 10-step analysis sequentially:
- * 1. For each dimension, POST to /api/analyze with prior results as context
- * 2. Stream the response back to the client
- * 3. Accumulate results
- * 4. Proceed to the next dimension
- *
- * Uses an AsyncGenerator pattern so the caller can receive status events
- * and streaming chunks in real time.
+ * Enhanced flow — for each dimension:
+ * 1. 'planning-search': Call /api/search-plan to get AI-generated queries
+ * 2. 'searching': Call /api/search with Brave Search API
+ * 3. 'search-complete': Search results ready, pass to analysis
+ * 4. 'start': Begin AI analysis (with search context injected)
+ * 5. 'streaming': Stream AI response chunks
+ * 6. 'complete': Dimension done
+ * 7. 'error': On failure
  */
 
 import type { ModelConfig } from '@/types/model-config'
-import type { DimensionId, DimensionResult } from '@/types/analysis'
+import type { DimensionId, DimensionResult, SearchQueryResult } from '@/types/analysis'
 import { ANALYSIS_DIMENSIONS } from '@/types/analysis'
 
 export interface WorkflowEvent {
   dimensionId: DimensionId
   chunk?: string
-  status?: 'start' | 'streaming' | 'complete' | 'error'
+  status: 'planning-search' | 'searching' | 'search-complete' | 'start' | 'streaming' | 'complete' | 'error'
   error?: string
+  searchQueries?: string[]
+  searchResults?: SearchQueryResult[]
 }
 
 /**
- * Run the 10-dimension analysis workflow.
+ * Run the 10-dimension analysis workflow with per-dimension web search.
  *
- * This is an AsyncGenerator that yields events as each dimension progresses:
- * - 'start': Analysis of this dimension is beginning
- * - 'streaming': A chunk of text has arrived from the AI
- * - 'complete': This dimension's analysis is done
- * - 'error': Analysis failed for this dimension
- *
- * @param idea - The user's startup idea
- * @param config - AI model configuration
- * @param signal - AbortSignal to cancel the workflow
- * @yields WorkflowEvent objects as analysis progresses
- *
- * @example
- * for await (const event of runWorkflow(idea, config, signal)) {
- *   if (event.status === 'streaming') {
- *     updateDimensionResult(event.dimensionId, event.chunk)
- *   }
- * }
+ * Yields WorkflowEvent objects as each phase progresses.
  */
 export async function* runWorkflow(
   idea: string,
   config: ModelConfig,
   signal: AbortSignal
 ): AsyncGenerator<WorkflowEvent> {
-  // Accumulated results from prior dimensions (used as context for later ones)
   const results: Record<DimensionId, DimensionResult> = {} as Record<DimensionId, DimensionResult>
 
-  // Initialize empty results for all dimensions
   for (const dim of ANALYSIS_DIMENSIONS) {
     results[dim.id] = {
       dimensionId: dim.id,
@@ -64,33 +48,87 @@ export async function* runWorkflow(
     }
   }
 
-  // Run each dimension sequentially
   for (const dimension of ANALYSIS_DIMENSIONS) {
-    // Check if workflow was cancelled
-    if (signal.aborted) {
-      break
-    }
+    if (signal.aborted) break
 
     const dimensionId = dimension.id
+    let searchResults: SearchQueryResult[] = []
 
     try {
-      // Emit 'start' event
-      yield {
-        dimensionId,
-        status: 'start',
+      // ── Phase 1: Search Planning ──────────────────────────────────────
+      if (config.apiKey) {
+        yield { dimensionId, status: 'planning-search' }
+
+        let queries: string[] = []
+        try {
+          const planRes = await fetch('/api/search-plan', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              idea,
+              dimensionId,
+              config,
+              priorResults: results,
+            }),
+            signal,
+          })
+
+          if (planRes.ok) {
+            const planData = await planRes.json()
+            queries = planData.queries ?? []
+          }
+        } catch (planErr) {
+          if (signal.aborted) break
+          console.warn(`[workflow] Search plan failed for ${dimensionId}:`, planErr)
+        }
+
+        // ── Phase 2: Web Search ─────────────────────────────────────────
+        if (queries.length > 0) {
+          yield { dimensionId, status: 'searching', searchQueries: queries }
+
+          try {
+            const searchRes = await fetch('/api/search', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                queries,
+                braveApiKey: config.braveApiKey ?? '',
+              }),
+              signal,
+            })
+
+            if (searchRes.ok) {
+              const searchData = await searchRes.json()
+              if (!searchData.skipped) {
+                searchResults = searchData.results ?? []
+              }
+            }
+          } catch (searchErr) {
+            if (signal.aborted) break
+            console.warn(`[workflow] Web search failed for ${dimensionId}:`, searchErr)
+          }
+
+          yield {
+            dimensionId,
+            status: 'search-complete',
+            searchQueries: queries,
+            searchResults,
+          }
+        }
       }
 
-      // POST to /api/analyze with this dimension's request
+      // ── Phase 3: AI Analysis ──────────────────────────────────────────
+      yield { dimensionId, status: 'start' }
+
       const response = await fetch('/api/analyze', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           idea,
           dimensionId,
           config,
           priorResults: results,
+          searchResults,
         }),
         signal,
       })
@@ -104,7 +142,7 @@ export async function* runWorkflow(
         throw new Error('No response body from API')
       }
 
-      // Read the streaming response
+      // Stream chunks
       const reader = response.body.getReader()
       const decoder = new TextDecoder()
       let fullContent = ''
@@ -112,23 +150,14 @@ export async function* runWorkflow(
       // eslint-disable-next-line no-constant-condition
       while (true) {
         const { done, value } = await reader.read()
+        if (done) break
 
-        if (done) {
-          break
-        }
-
-        // Decode the chunk and yield it
         const chunk = decoder.decode(value, { stream: true })
         fullContent += chunk
 
-        yield {
-          dimensionId,
-          chunk,
-          status: 'streaming',
-        }
+        yield { dimensionId, chunk, status: 'streaming' }
       }
 
-      // Emit 'complete' event and store the result
       results[dimensionId] = {
         dimensionId,
         content: fullContent,
@@ -137,17 +166,10 @@ export async function* runWorkflow(
         completedAt: new Date(),
       }
 
-      yield {
-        dimensionId,
-        status: 'complete',
-      }
+      yield { dimensionId, status: 'complete' }
     } catch (error) {
-      // If the error is an abort, stop gracefully
-      if (signal.aborted) {
-        break
-      }
+      if (signal.aborted) break
 
-      // Otherwise, emit error event and store the error
       const errorMessage = error instanceof Error ? error.message : 'Unknown error'
 
       results[dimensionId] = {
@@ -158,14 +180,7 @@ export async function* runWorkflow(
         completedAt: new Date(),
       }
 
-      yield {
-        dimensionId,
-        status: 'error',
-        error: errorMessage,
-      }
-
-      // Continue to the next dimension instead of breaking
-      // (so later dimensions can still run)
+      yield { dimensionId, status: 'error', error: errorMessage }
     }
   }
 }
