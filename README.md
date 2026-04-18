@@ -9,6 +9,8 @@ MarkiMark is an open-source alternative to n8n for startup idea analysis. It use
 - **Open source** — MIT license, fully extensible
 - **Works offline** — with Ollama, analyze ideas completely locally
 
+![MarkiMark Screenshot](media/screenshot.png)
+
 ---
 
 ## Quick Start
