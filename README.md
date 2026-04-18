@@ -20,7 +20,7 @@ MarkiMark is an open-source alternative to n8n for startup idea analysis. It use
 ### Installation
 
 ```bash
-git clone https://github.com/anthropics/markimark.git
+git clone https://github.com/pouyashahrdami/markimark.git
 cd markimark
 npm install
 ```
@@ -204,8 +204,8 @@ MIT — See [LICENSE](LICENSE) for details.
 
 ## Feedback
 
-- **Found a bug?** Open an [issue](https://github.com/anthropics/markimark/issues)
-- **Have an idea?** Start a [discussion](https://github.com/anthropics/markimark/discussions)
+- **Found a bug?** Open an [issue](https://github.com/pouyashahrdami/markimark/issues)
+- **Have an idea?** Start a [discussion](https://github.com/pouyashahrdami/markimark/discussions)
 - **Want to contribute?** See [CONTRIBUTING.md](docs/CONTRIBUTING.md)
 
 ---
