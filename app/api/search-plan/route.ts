@@ -80,7 +80,6 @@ Example format: ["query one here", "query two here", "query three here", "query 
       model,
       prompt,
       temperature: 0.4,
-      maxTokens: 400,
     })
 
     // Parse the AI response as a JSON array
